@@ -1,9 +1,11 @@
+// threads : threads drawer and chat start
 /**
  * The drawer-plus-chat sample, verbatim. Both sit under one
  * `provideCopilotChatConfiguration`, which is what makes selection and
  * new-thread actions in the drawer update the chat.
- * https://docs.copilotkit.ai/angular/google-adk/guides/threads-memory-attachments-headless
+ * https://docs.copilotkit.ai/angular/google-adk/prebuilt-components/copilot-threads-drawer
  */
+
 import { Component } from '@angular/core';
 import {
   CopilotChat,
@@ -21,3 +23,4 @@ import {
   `,
 })
 export class ConversationsComponent {}
+// threads : threads drawer and chat end

@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { StatusBadge } from '../components/ui';
-import { ALL_ROUTES, docUrl } from '../lib/nav-config';
+import { ALL_ROUTES, DOC_SYNC_DATE, docUrl } from '../lib/nav-config';
 
 @Component({
   selector: 'app-status-page',
@@ -11,9 +11,9 @@ import { ALL_ROUTES, docUrl } from '../lib/nav-config';
     <header class="mb-6 border-b border-slate-200 pb-5">
       <h1 class="text-2xl font-bold text-slate-900">Status overview</h1>
       <p class="mt-2 text-sm text-slate-600">
-        Every route and the doc page it tests. The doc-sync date lives on <a routerLink="/doc-sync" class="underline">/doc-sync</a>.
-        This table and the sidebar both read from
-        <code>src/app/lib/nav-config.ts</code>, so a status is stated once.
+        Every route and the doc page it tests. Docs synced {{ docSyncDate }}.
+        Statuses mirror <code>assignment.json</code>, the record per page;
+        <code>FINDINGS.md</code> says why a page fails.
       </p>
     </header>
 
@@ -51,9 +51,9 @@ import { ALL_ROUTES, docUrl } from '../lib/nav-config';
               </td>
               <td class="py-3 pr-4">
                 <ui-status-badge [status]="route.status" />
-                @if (route.intelligence) {
+                @if (route.premium) {
                   <div class="mt-1 text-xs font-semibold text-violet-700">
-                    Intelligence
+                    Premium
                   </div>
                 }
               </td>
@@ -75,6 +75,7 @@ import { ALL_ROUTES, docUrl } from '../lib/nav-config';
 })
 export default class StatusPage {
   protected readonly routes = ALL_ROUTES;
+  protected readonly docSyncDate = DOC_SYNC_DATE;
 
   protected doc(docPath: string): string {
     return docUrl({ docPath } as Parameters<typeof docUrl>[0]);

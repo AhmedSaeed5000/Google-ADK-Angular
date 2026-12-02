@@ -1,74 +1,96 @@
 /**
- * Copilot Runtime for this harness.
- *
- * Shape comes from the Angular quickstart's Node runtime server
- * (https://docs.copilotkit.ai/angular/google-adk/quickstart), with the agent
- * bound to the Google ADK backend in `../backend` — the Angular/Google ADK
- * quickstart defers the backend step to "register this backend as the
- * `default` agent".
- *
- * That backend exposes a plain AG-UI endpoint — `add_adk_fastapi_endpoint(app,
- * adk_agent, path="/")` in backend/main.py mounts a single `POST /` that
- * streams AG-UI events over SSE. The quickstart's runtime snippet binds it with
- * the generic `HttpAgent` from `@ag-ui/client`, so that is the binding here
- * too; there is no ADK-specific server-side wrapper to import.
- *
- * `default` and `support` resolve to the same ADK process. `support` exists so
- * the doc snippets that use `agentId="support"` (Chat UI, Threads) run verbatim.
- *
- * `a2ui: {}` enables A2UIMiddleware for every registered agent, per
- * https://docs.copilotkit.ai/angular/google-adk/backend/copilot-runtime
+ * ADDED: Copilot Runtime for this harness. The Angular quickstart (docs.copilotkit.ai/angular/google-adk) says
+ * "Configure Copilot Runtime to register this backend as the `default` agent at `/api/copilotkit`" and sends the
+ * reader to the Copilot Runtime guide (Backend section, out of scope), which shows a Next.js route only.
+ * Shape: the Node listener from @copilotkit/runtime/v2/node (the guide's "plain Node.js HTTP server" option), with
+ * an HttpAgent pointed at the ADK agent server in ../backend (agent_server.py mounts each agent at /<name>).
+ * Ports: runtime 8760 (doc: 8200), agent 8761 (doc: 8000). Override with PORT / AGENT_URL.
+ * `support` resolves to the same agent so doc snippets with agentId="support" run verbatim.
  */
+// quickstart : copilot runtime
 import { createServer } from "node:http";
-import { CopilotKitIntelligence, CopilotRuntime } from "@copilotkit/runtime/v2";
+import { CopilotKitIntelligence, CopilotRuntime, InMemoryAgentRunner } from "@copilotkit/runtime/v2";
 import { createCopilotNodeListener } from "@copilotkit/runtime/v2/node";
 import { HttpAgent } from "@ag-ui/client";
+import { createTranscriptionService } from "./lib/transcription-service"; // CHANGED: doc path src/lib/transcription-service.ts (generic /voice page); kept outside the Angular src tree
 
-// backend/main.py mounts the ADK AG-UI endpoint on POST / and binds port 8000.
-const agentUrl =
-  process.env["GOOGLE_ADK_AGENT_URL"] ?? "http://localhost:8000/";
+const agentServer = process.env["AGENT_SERVER"] ?? "http://localhost:8761"; // CHANGED: ADK agent server, port 8761 (doc: 8000)
+const agentUrl = process.env["AGENT_URL"] ?? `${agentServer}/default`; // CHANGED: the quickstart's LlmAgent (backend/agent.py)
 
-// Create the Intelligence client with your project API key. Keep this key on the server.
-const intelligence = new CopilotKitIntelligence({
-  apiKey: process.env["CPK_INTELLIGENCE_API_KEY"]!,
-});
-
-async function authenticateApplicationUser(
-  _request: Request,
-): Promise<{ id: string; name: string } | null> {
-  return { id: "local-user", name: "Local user" };
-}
-
+// quickstart : copilot runtime start
 const runtime = new CopilotRuntime({
   agents: {
+    // quickstart : connect selected agent backend
     default: new HttpAgent({ url: agentUrl }),
+    // chat ui : support agent
     support: new HttpAgent({ url: agentUrl }),
-    // The sub-agents supervisor, mounted by backend/main.py at /subagents.
-    // `subagents` is the agent id the Angular Showcase uses for this demo.
-    // https://docs.copilotkit.ai/angular/google-adk/multi-agent/subagents
-    subagents: new HttpAgent({ url: new URL("subagents", agentUrl).href }),
+    // CHANGED: Sub-agents page agent (backend/agents/subagents_agent.py, mounted at /subagents).
+    subagents: new HttpAgent({ url: `${agentServer}/subagents` }),
+    // CHANGED: Readables page agent (backend/readables/agent.py, mounted at /agent_app_context).
+    agent_app_context: new HttpAgent({ url: `${agentServer}/agent_app_context` }),
   },
+  // a2ui : enable a2ui middleware start
   a2ui: {},
-  intelligence,
-  // Identify the user from a verified session or token
-  identifyUser: async (request) => {
-    const user = await authenticateApplicationUser(request);
-    if (!user) throw new Error("Unauthorized");
-    return { id: user.id, name: user.name };
-  },
+  // a2ui : enable a2ui middleware end
+});
+// quickstart : copilot runtime end
+
+const port = Number(process.env["PORT"] ?? 8760); // CHANGED: runtime port 8760 (doc uses 8200; harness port)
+
+// quickstart : create copilot node listener start
+const copilotListener = createCopilotNodeListener({
+  runtime,
+  basePath: "/api/copilotkit",
+  cors: true,
+});
+// CHANGED: threads pages (Threads Drawer, Headless Threads) need CopilotKit Intelligence; neither page
+// says where its key goes. Mounted under /threads only when CPK_INTELLIGENCE_API_KEY is set (QA-RULES 9a).
+try { process.loadEnvFile(".env.intelligence"); } catch {} // CHANGED: local key file (gitignored); CI passes the env var
+const threadsListener = process.env["CPK_INTELLIGENCE_API_KEY"]
+  ? createCopilotNodeListener({
+      runtime: new CopilotRuntime({
+        agents: { default: new HttpAgent({ url: agentUrl }), support: new HttpAgent({ url: agentUrl }) },
+        intelligence: new CopilotKitIntelligence({ apiKey: process.env["CPK_INTELLIGENCE_API_KEY"]! }),
+        identifyUser: async () => ({ id: "adk-angular-qa-user", name: "ADK Angular QA" }), // CHANGED: no auth here
+      }),
+      basePath: "/api/copilotkit",
+      cors: true,
+    })
+  : null;
+if (!threadsListener) console.warn("CPK_INTELLIGENCE_API_KEY not set: /threads runtime not mounted");
+
+// CHANGED: Voice page backend, from the generic /voice page's Backend section (its only server is a
+// Next.js route `app/api/copilotkit-voice/[[...slug]]/route.ts`; ported to this Node listener under /voice).
+// The doc's `createBuiltInAgent()` demo helper is replaced by the quickstart agent ("replace them with your own agent").
+try { process.loadEnvFile("../backend/.env"); } catch {} // CHANGED: OpenAI key lives in backend/.env
+process.env["OPENAI_TRANSCRIPTION_API_KEY"] ??= process.env["OPENAI_API_KEY"]; // CHANGED: doc's key name, same OpenAI key
+const voiceRuntime = new CopilotRuntime({
+  agents: { default: new HttpAgent({ url: agentUrl }) },
+  runner: new InMemoryAgentRunner(),
+  transcriptionService: createTranscriptionService(),
+});
+const voiceListener = createCopilotNodeListener({
+  runtime: voiceRuntime,
+  basePath: "/api/copilotkit-voice",
+  cors: true,
 });
 
-const port = Number(process.env["PORT"] ?? 8200);
-
-createServer(
-  createCopilotNodeListener({
-    runtime,
-    basePath: "/api/copilotkit",
-    cors: true,
-  }),
-).listen(port, () => {
+createServer((req, res) => {
+  if (threadsListener && req.url?.startsWith("/threads/")) {
+    req.url = req.url.slice("/threads".length);
+    threadsListener(req, res);
+    return;
+  }
+  if (req.url?.startsWith("/voice/")) {
+    req.url = req.url.slice("/voice".length);
+    voiceListener(req, res);
+    return;
+  }
+  copilotListener(req, res);
+}).listen(port, () => {
   console.log(
     `Copilot Runtime listening at http://localhost:${port}/api/copilotkit`,
   );
-  console.log(`Google ADK agent: ${agentUrl}`);
+  console.log(`ADK agent server: ${agentServer}`);
 });
+// quickstart : create copilot node listener end

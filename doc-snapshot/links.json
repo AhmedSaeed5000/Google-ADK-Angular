@@ -1,0 +1,57 @@
+{
+ "root": "angular/google-adk",
+ "savedAt": "2026-12-02",
+ "pages": {
+  "/angular/google-adk/frontend-tools": [],
+  "/angular/google-adk/webmcp": [
+   "/angular/google-adk/frontend-tools"
+  ],
+  "/angular/google-adk": [
+   "/angular/google-adk/backend/copilot-runtime",
+   "/angular/google-adk/inspector",
+   "/angular/google-adk/intelligence/overview"
+  ],
+  "/angular/google-adk/generative-ui": [],
+  "/angular/google-adk/build-with-agents": [],
+  "/angular/google-adk/multi-agent/subagents": [
+   "/angular/google-adk/shared-state",
+   "/angular/google-adk/shared-state/streaming"
+  ],
+  "/angular/google-adk/community-frameworks": [],
+  "/angular/google-adk/prebuilt-components": [],
+  "/angular/google-adk/telemetry": [],
+  "/angular/google-adk/multimodal-attachments": [],
+  "/angular/google-adk/voice": [
+   "/angular/google-adk/voice"
+  ],
+  "/angular/google-adk/custom-look-and-feel/css": [],
+  "/angular/google-adk/custom-look-and-feel/headless-ui": [],
+  "/angular/google-adk/prebuilt-components/copilot-threads-drawer": [],
+  "/angular/google-adk/headless-threads": [],
+  "/angular/google-adk/generative-ui/tool-based": [],
+  "/angular/google-adk/generative-ui/tool-rendering": [],
+  "/angular/google-adk/shared-state": [],
+  "/angular/google-adk/generative-ui/a2ui": [],
+  "/angular/google-adk/custom-look-and-feel/slots": [],
+  "/angular/google-adk/shared-state/agent-readonly": [],
+  "/angular/google-adk/generative-ui/mcp-apps": [],
+  "/angular/google-adk/generative-ui/open-generative-ui": [],
+  "/angular/google-adk/human-in-the-loop": [],
+  "/angular/google-adk/human-in-the-loop/useInterrupt": [],
+  "/angular/google-adk/agent-app-context": [],
+  "/angular/google-adk/threads-import": [
+   "/angular/google-adk/headless-threads",
+   "/angular/google-adk/intelligence/quickstart",
+   "/angular/google-adk/intelligence/threads-explained",
+   "/angular/google-adk/prebuilt-components/copilot-threads-drawer"
+  ],
+  "/angular/google-adk/auth": [
+   "/angular/google-adk/backend/copilot-runtime",
+   "/angular/google-adk/backend/runtime-endpoints",
+   "/angular/google-adk/runtime-server-adapter"
+  ],
+  "/angular/google-adk/runtime-server-adapter": [
+   "/angular/google-adk/intelligence/quickstart"
+  ]
+ }
+}

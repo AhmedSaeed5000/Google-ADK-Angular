@@ -1,27 +1,19 @@
 /**
- * The nav, every route header, the demo links, and the README status table all
- * read from here, so a doc page and its implementation status are described
- * exactly once.
+ * The nav, every route header and the demo links read from here, so a doc page
+ * and its route are described once.
  *
- * Groups mirror the sidebar at https://docs.copilotkit.ai/angular/google-adk as of
- * DOC_SYNC_DATE. The last doc page covers four topics at once; it is split into
- * four routes here, which all point back at the same `docPath`.
+ * Groups follow the sidebar at
+ * https://docs.copilotkit.ai/angular/google-adk as of DOC_SYNC_DATE.
+ * Each route's `status` mirrors its page's status in ../../../../assignment.json.
  */
 
-/**
- * There is exactly one doc-sync date in this repo, and it is not here: it is
- * `syncedAt` in `doc-snapshot/manifest.json`, written every time the sync
- * button runs. A hand-maintained date alongside it only ever drifted out of
- * agreement with the machine one, so it was removed — `/doc-sync` is the
- * single place that answers "how current are these docs".
- */
+export const DOC_SYNC_DATE = '2026-12-02';
 export const DOCS_ROOT = 'https://docs.copilotkit.ai/angular/google-adk';
 
 /**
  * working   — implemented and exercisable against the local stack.
  * partial   — implemented, but something outside this repo limits it
- *             (an Intelligence license, a runtime capability this repo does
- *             not run).
+ *             (a premium license, a runtime capability this repo does not run).
  * reference — intentionally not a live feature; notes surface only.
  * broken    — implemented but currently failing.
  */
@@ -44,12 +36,8 @@ export interface RouteMeta {
   status: RouteStatus;
   /** Shown in the route header when the status is not plain "working". */
   statusNote?: string;
-  /**
-   * Feature requires a CopilotKit Intelligence license. The docs called this
-   * tier "Enterprise Intelligence" until the 2026-09-24 sync, which renamed it
-   * and moved its overview from `premium/overview` to `intelligence/overview`.
-   */
-  intelligence?: boolean;
+  /** Feature requires a CopilotKit Enterprise Intelligence license. */
+  premium?: boolean;
   /**
    * This route owns a live interactive surface, which lives at `<path>/demo`
    * rather than on the page itself. The doc route keeps the explanation and the
@@ -78,7 +66,7 @@ export const NAV: NavGroup[] = [
         title: 'Introduction',
         docPath: '/angular/google-adk',
         summary:
-          'What this harness covers and how the three processes fit together.',
+          'What this harness covers and how its processes fit together.',
         status: 'reference',
         statusNote: 'Landing page — orientation and a live connection check.',
       },
@@ -86,161 +74,47 @@ export const NAV: NavGroup[] = [
         path: '/quickstart',
         hasDemo: true,
         title: 'Quickstart',
-        docPath: '/angular/google-adk/quickstart',
-        summary:
-          'The smallest end-to-end path: an HttpAgent bound to the ADK backend in Copilot Runtime, provideCopilotKit, and one copilot-chat.',
-        status: 'working',
-      },
-    ],
-  },
-  {
-    title: 'Guides',
-    routes: [
-      {
-        path: '/chat-ui',
-        hasDemo: true,
-        title: 'Chat UI and customization',
-        docPath: '/angular/google-adk/guides/chat-ui',
-        summary:
-          'The four chat surfaces, a replaced assistant-message component, and scoped chat CSS.',
-        status: 'working',
-      },
-      {
-        path: '/frontend-tools-generative-ui',
-        hasDemo: true,
-        title: 'Frontend tools and generative UI',
-        docPath: '/angular/google-adk/guides/frontend-tools-generative-ui',
-        summary:
-          'A server-side tool call rendered by an Angular component, a display-only component the agent calls to show it, plus the sandboxed Open Generative UI path.',
-        status: 'working',
-      },
-      {
-        path: '/a2ui',
-        hasDemo: true,
-        title: 'A2UI schemas, styling, and recovery',
-        docPath: '/angular/google-adk/guides/a2ui',
-        summary:
-          'Declarative generative UI driven by the runtime A2UI middleware, with the guide’s recovery thresholds and catalog CSS.',
-        status: 'partial',
-        statusNote:
-          'Inert until a catalog is supplied. /info reports a2uiEnabled: true, but supplying a2ui.catalog is what actually registers the render_a2ui renderer — and the guide’s catalog snippet is not self-contained. See Known issues.',
-      },
-      {
-        path: '/voice-multimodal',
-        hasDemo: true,
-        title: 'Voice and multimodal input',
-        docPath: '/angular/google-adk/guides/voice-multimodal',
-        summary:
-          'The built-in microphone control, an attachments config, and a programmatically constructed multimodal message.',
-        status: 'partial',
-        statusNote:
-          'The microphone renders and records, but this repo’s runtime has no transcription service configured, so transcription fails by design.',
-      },
-      {
-        path: '/human-in-the-loop',
-        hasDemo: true,
-        title: 'Human-in-the-loop and interrupts',
-        docPath: '/angular/google-adk/guides/human-in-the-loop',
-        summary:
-          'A decision tool that pauses the run until the user answers, plus a headless interrupt controller.',
-        status: 'working',
-        statusNote:
-          'The tool path is live. Both interrupt panels — the store controller and the typed one — are mounted behind a switch, but stay idle unless the agent emits an AG-UI interrupt.',
-      },
-      {
-        path: '/shared-state',
-        hasDemo: true,
-        title: 'Shared state and agent context',
-        docPath: '/angular/google-adk/guides/shared-state',
-        summary:
-          'Reading and writing agent state through injectAgentStore, and publishing read-only app context two ways.',
-        status: 'working',
-      },
-       {
-        path: '/webmcp',
-        hasDemo: true,
-        title: 'WebMCP',
-        docPath: '/angular/google-adk/webmcp',
-        summary:
-          'An existing frontend tool published to document.modelContext with webmcp, so a compatible browser agent can discover and call it.',
-        status: 'working',
-        statusNote:
-          'Experimental in the browser: needs Chrome 149+ with the WebMCP origin trial or flag. Without document.modelContext, CopilotKit registers nothing and the page is unaffected.',
-      },
-    ],
-  },
-  {
-    title: 'Threads, memory, attachments, headless',
-    routes: [
-      {
-        path: '/threads',
-        hasDemo: true,
-        title: 'Threads',
-        docPath: '/angular/google-adk/guides/threads-memory-attachments-headless',
-        summary:
-          'A hand-built thread list on injectThreads, and the drop-in CopilotThreadsDrawer beside a chat.',
-        status: 'partial',
-        intelligence: true,
-        statusNote:
-          'Thread endpoints come from CopilotKit Intelligence. Unlicensed, the list stays empty and the drawer renders its locked state — which is the expected result here.',
-      },
-      {
-        path: '/memory',
-        hasDemo: true,
-        title: 'Memory',
-        docPath: '/angular/google-adk/guides/threads-memory-attachments-headless',
-        summary:
-          'injectMemories with the isAvailable() gate the guide requires before showing memory controls.',
-        status: 'partial',
-        intelligence: true,
-        statusNote:
-          'This runtime does not provide the memory routes, so isAvailable() is false and the guide’s fallback message is what renders.',
-      },
-      {
-        path: '/attachments',
-        hasDemo: true,
-        title: 'Attachments',
-        docPath: '/angular/google-adk/guides/threads-memory-attachments-headless',
-        summary:
-          'An AttachmentsConfig bound to copilot-chat, with the file picker, drag-and-drop, and paste.',
-        status: 'working',
-      },
-      {
-        path: '/headless',
-        hasDemo: true,
-        title: 'Headless UI',
-        docPath: '/angular/google-adk/guides/threads-memory-attachments-headless',
-        summary:
-          'A transcript and composer built from scratch on injectAgentStore and CopilotKitCore.runAgent.',
-        status: 'working',
-      },
-    ],
-  },
-  {
-    title: 'Multi-agent',
-    routes: [
-      {
-        path: '/subagents',
-        hasDemo: true,
-        title: 'Sub-agents',
-        docPath: '/angular/google-adk/multi-agent/subagents',
-        summary:
-          'A supervisor delegating to research, writing, and critique sub-agents, with a live delegation log driven by shared state.',
-        status: 'working',
-      },
-    ],
-  },
-  {
-    title: 'Doc Sync',
-    routes: [
-      {
-        path: '/doc-sync',
-        title: 'Doc drift',
         docPath: '/angular/google-adk',
         summary:
-          'Re-fetches the markdown behind every tracked doc page and diffs it against the stored snapshot, flagging changes inside code blocks.',
-        status: 'reference',
+          'The smallest end-to-end path: an ADK LlmAgent served over AG-UI, an HttpAgent in Copilot Runtime, provideCopilotKit, and one copilot-chat.',
+        status: 'working',
       },
+    ],
+  },
+  {
+    title: 'Chat UI and threads',
+    routes: [
+      { path: '/prebuilt-components', hasDemo: true, title: 'Prebuilt Components', docPath: '/angular/google-adk/prebuilt-components', summary: 'Prebuilt Components page, verbatim.', status: 'working' },
+      { path: '/clf-css', hasDemo: true, title: 'CSS Customization', docPath: '/angular/google-adk/custom-look-and-feel/css', summary: 'CSS Customization page, verbatim.', status: 'working' },
+      { path: '/clf-slots', hasDemo: true, title: 'Slots', docPath: '/angular/google-adk/custom-look-and-feel/slots', summary: 'Slots page, verbatim.', status: 'working' },
+      { path: '/clf-headless-ui', hasDemo: true, title: 'Headless UI', docPath: '/angular/google-adk/custom-look-and-feel/headless-ui', summary: 'Headless UI page, verbatim (isolated app, frontend-headless/).', status: 'working' },
+      { path: '/multimodal-attachments', hasDemo: true, title: 'Multimodal Attachments', docPath: '/angular/google-adk/multimodal-attachments', summary: 'Multimodal Attachments page, verbatim.', status: 'working' },
+      { path: '/voice', hasDemo: true, title: 'Voice', docPath: '/angular/google-adk/voice', summary: 'Voice page, verbatim.', status: 'working' },
+      { path: '/threads-drawer', hasDemo: true, title: 'Threads Drawer', docPath: '/angular/google-adk/prebuilt-components/copilot-threads-drawer', summary: 'Threads Drawer page, verbatim.', status: 'working' },
+      { path: '/headless-threads', hasDemo: true, title: 'Headless Threads', docPath: '/angular/google-adk/headless-threads', summary: 'Headless Threads page, verbatim.', status: 'working' },
+      { path: '/frontend-tools', hasDemo: true, title: 'Frontend Tools', docPath: '/angular/google-adk/frontend-tools', summary: 'registerFrontendTool with a writable signal.', status: 'working' },
+    ],
+  },
+  {
+    title: 'Generative UI',
+    routes: [
+      { path: '/gen-ui-tool-based', hasDemo: true, title: 'Components as Tools', docPath: '/angular/google-adk/generative-ui/tool-based', summary: 'Components as Tools page, verbatim.', status: 'working' },
+      { path: '/gen-ui-tool-rendering', hasDemo: true, title: 'Tool Call Rendering', docPath: '/angular/google-adk/generative-ui/tool-rendering', summary: 'Tool Call Rendering page, verbatim.', status: 'working' },
+      { path: '/a2ui', hasDemo: true, title: 'A2UI', docPath: '/angular/google-adk/generative-ui/a2ui', summary: 'A2UI catalog and recovery options.', status: 'working' },
+      { path: '/mcp-apps', hasDemo: true, title: 'MCP Apps', docPath: '/angular/google-adk/generative-ui/mcp-apps', summary: 'provideMCPApps.', status: 'broken', statusNote: 'FINDINGS.md: no MCP server URL is wired.' },
+      { path: '/open-generative-ui', hasDemo: true, title: 'Open Generative UI', docPath: '/angular/google-adk/generative-ui/open-generative-ui', summary: 'openGenerativeUI sandbox functions.', status: 'working' },
+    ],
+  },
+  {
+    title: 'Interactivity and agent capabilities',
+    routes: [
+      { path: '/shared-state', hasDemo: true, title: 'Shared State', docPath: '/angular/google-adk/shared-state', summary: 'injectAgentStore read + agent.setState write.', status: 'broken' },
+      { path: '/agent-readonly', hasDemo: true, title: 'Agent Read-Only Context', docPath: '/angular/google-adk/shared-state/agent-readonly', summary: 'connectAgentContext and CopilotKitAgentContext.', status: 'broken' },
+      { path: '/human-in-the-loop', hasDemo: true, title: 'HITL Overview', docPath: '/angular/google-adk/human-in-the-loop', summary: 'registerHumanInTheLoop decision tool.', status: 'working' },
+      { path: '/use-interrupt', hasDemo: true, title: 'Pausing the Agent for Input', docPath: '/angular/google-adk/human-in-the-loop/useInterrupt', summary: 'injectInterrupt typed controller.', status: 'broken' },
+      { path: '/webmcp', hasDemo: true, title: 'WebMCP', docPath: '/angular/google-adk/webmcp', summary: 'registerFrontendTool with webmcp.', status: 'partial', statusNote: "N/A: not in the team's status document (awaiting owner)." },
+      { path: '/agent-app-context', hasDemo: true, title: 'Readables', docPath: '/angular/google-adk/agent-app-context', summary: 'ADK InstructionProvider reading CopilotKit context.', status: 'partial', statusNote: "N/A: not in the team's status document (awaiting owner)." },
+      { path: '/multi-agent-subagents', hasDemo: true, title: 'Sub-Agents', docPath: '/angular/google-adk/multi-agent/subagents', summary: 'Supervisor with sub-agent tools and a delegation log.', status: 'working' },
     ],
   },
 ];

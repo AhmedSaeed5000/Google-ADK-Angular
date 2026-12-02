@@ -11,8 +11,6 @@ import { join, relative, posix, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-/** The quickstart's backend step lives outside `frontend/`. */
-const repoRoot = fileURLToPath(new URL('../..', import.meta.url));
 
 /** Files and directories whose contents routes are allowed to display. */
 const TARGETS = [
@@ -20,25 +18,35 @@ const TARGETS = [
   'src/styles.css',
   'src/app/app.config.ts',
   'src/app/features',
-  '../backend/main.py',
+  '../frontend-headless/src/app/features', // HARNESS: Headless UI isolated (compile break)
+  'doc-verbatim', // HARNESS: doc snippets kept verbatim outside src/
+  '../backend/agent_server.py',
+  '../backend/agent.py',
   '../backend/agents',
+  '../backend/readables',
+  '../backend/pyproject.toml',
+  '../backend/.env.example',
 ];
 
-const EXTENSIONS = ['.ts', '.html', '.css', '.py'];
+const EXTENSIONS = ['.ts', '.tsx', '.html', '.css', '.py', '.toml', '.example', '.json'];
 
 function walk(absolute: string, out: string[]): void {
-  if (!statSync(absolute).isDirectory()) {
-    out.push(absolute);
-    return;
-  }
-  for (const entry of readdirSync(absolute).sort()) {
-    const child = join(absolute, entry);
-    if (statSync(child).isDirectory()) {
-      walk(child, out);
-    } else if (EXTENSIONS.some((ext) => entry.endsWith(ext))) {
-      out.push(child);
+  try {
+    if (!statSync(absolute).isDirectory()) {
+      out.push(absolute);
+      return;
     }
-  }
+    for (const entry of readdirSync(absolute).sort()) {
+      const child = join(absolute, entry);
+      try {
+        if (statSync(child).isDirectory()) {
+          walk(child, out);
+        } else if (EXTENSIONS.some((ext) => entry.endsWith(ext))) {
+          out.push(child);
+        }
+      } catch {}
+    }
+  } catch {}
 }
 
 const files: string[] = [];
@@ -48,11 +56,7 @@ for (const target of TARGETS) {
 
 const entries = files
   .map((absolute) => {
-    // Frontend files are keyed from `frontend/`, so `server.ts` stays
-    // `server.ts`. Anything above it — the ADK backend — is keyed from the
-    // repo root instead, giving `backend/main.py` rather than `../backend/…`.
-    const base = relative(root, absolute).startsWith('..') ? repoRoot : root;
-    const key = relative(base, absolute).split(sep).join(posix.sep);
+    const key = relative(root, absolute).split(sep).join(posix.sep);
     const body = readFileSync(absolute, 'utf8');
     return `  ${JSON.stringify(key)}: ${JSON.stringify(body)},`;
   })

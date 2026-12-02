@@ -1,12 +1,13 @@
 [project]
-name = "backend"
+name = "agent-server"
 version = "0.1.0"
-description = "Add your description here"
-readme = "README.md"
-requires-python = ">=3.13"
+requires-python = ">=3.12"
+# Doc (Quickstart "Install the SDK", Sub-agents step 1): pip install ag-ui-adk
 dependencies = [
-    "ag-ui-adk>=0.7.0",
-    "fastapi>=0.141.1",
-    "google-adk>=2.6.3",
-    "uvicorn>=0.52.1",
+    "ag-ui-adk",
+    "google-adk",  # ADDED: the page imports google.adk; the doc's install command installs only ag-ui-adk
+    # ADDED: agent_server.py serves the agents over FastAPI; the page never says how the agent is served.
+    "fastapi",
+    "uvicorn",
+    "litellm",  # CHANGED: no Google key; the ADK agents run on OpenAI via LiteLlm
 ]

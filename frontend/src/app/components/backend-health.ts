@@ -74,17 +74,17 @@ export class BackendHealth {
   protected readonly probes = signal<Probe[]>([
     {
       label: 'Copilot Runtime',
-      url: 'http://localhost:8200/api/copilotkit/info',
+      url: 'http://localhost:8760/api/copilotkit/info',
       hint: 'Start it with: npm run runtime',
       ok: null,
       detail: '',
     },
     {
-      // The AG-UI endpoint itself is POST-only, so a GET on it answers 405.
-      // `ag_ui_adk` also mounts GET /capabilities, which is a plain 200.
-      label: 'Google ADK agent',
-      url: 'http://localhost:8000/capabilities',
-      hint: 'Start it with: uv run main.py (from backend/)',
+      // The AG-UI endpoints are POST-only; its GET /health is the
+      // reachability signal that the agent server (backend/agent_server.py) is up.
+      label: 'Agent server',
+      url: 'http://localhost:8761/health',
+      hint: 'Start it with: bash start-all.sh',
       ok: null,
       detail: '',
     },

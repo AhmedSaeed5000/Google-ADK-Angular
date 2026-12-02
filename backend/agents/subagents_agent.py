@@ -1,12 +1,6 @@
-# Sub-agents supervisor, verbatim from
-# https://docs.copilotkit.ai/angular/google-adk/multi-agent/subagents
-#
-# Two lines differ from the guide's snippet, both because `agents.shared_chat`
-# is a showcase-only module the page never shows:
-#   - the import takes only `stop_on_terminal_text`, which agents/shared_chat.py
-#     holds as the quickstart's own definition;
-#   - `model=get_model(_SUB_MODEL)` is `model=_SUB_MODEL`, the plain string the
-#     showcase's `get_model` returns when no proxy base URL is set.
+# Doc: docs.copilotkit.ai/angular/google-adk/multi-agent/subagents, src/agents/subagents_agent.py, verbatim apart
+# from CHANGED lines (the page shows this file three times; the full "Define one agent per role" block is used).
+# `agents.shared_chat` is never shown on the page (stand-in: agents/shared_chat.py).
 from __future__ import annotations
 
 import functools
@@ -18,8 +12,9 @@ from google import genai
 from google.adk.agents import LlmAgent
 from google.adk.tools import ToolContext
 from google.genai import types
+import litellm  # CHANGED: no Google key; sub-agent calls run on OpenAI gpt-6-luna via LiteLLM
 
-from agents.shared_chat import stop_on_terminal_text
+from agents.shared_chat import get_model, stop_on_terminal_text
 
 logger = logging.getLogger(__name__)
 
@@ -67,10 +62,13 @@ def _invoke_sub_agent(system_prompt: str, task: str) -> str:
     the delegation log without crashing the supervisor.
     """
     try:
-        response = _client().models.generate_content(
-            model=_SUB_MODEL,
-            contents=[types.Content(role="user", parts=[types.Part(text=task)])],
-            config=types.GenerateContentConfig(system_instruction=system_prompt),
+        # CHANGED: no Google key; runs on OpenAI gpt-6-luna via LiteLLM (doc uses genai.Client().models.generate_content with gemini-3.1-flash-lite)
+        _r = litellm.completion(  # CHANGED: see above
+            model="openai/gpt-6-luna",
+            messages=[{"role": "system", "content": system_prompt}, {"role": "user", "content": task}],
+        )
+        response = types.GenerateContentResponse(  # CHANGED: same response shape for the code below
+            candidates=[types.Candidate(content=types.Content(role="model", parts=[types.Part(text=_r.choices[0].message.content or "")]))]
         )
     except Exception as exc:
         # `logger.exception` keeps the full traceback + str(exc) server-side.
@@ -245,7 +243,7 @@ _SUPERVISOR_INSTRUCTION = (
 
 subagents_root_agent = LlmAgent(
     name="SubagentsSupervisor",
-    model=_SUB_MODEL,
+    model=get_model(_SUB_MODEL),  # CHANGED: no Google key; runs on OpenAI gpt-6-luna via LiteLlm (doc uses gemini-3.1-flash-lite, via get_model in agents/shared_chat.py)
     instruction=_SUPERVISOR_INSTRUCTION,
     tools=[research_agent, writing_agent, critique_agent],
     after_model_callback=stop_on_terminal_text,
