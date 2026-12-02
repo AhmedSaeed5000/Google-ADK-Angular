@@ -27,7 +27,7 @@ Stack: `@copilotkit/angular` 0.6.0, `@copilotkit/runtime` 1.91.0 (`@copilotkit/c
 - **Result (team document):** ❌ "ADK code that emits Interrupt Events to trigger the interrupts isn't defined"; the quickstart's `default` agent never interrupts.
 
 ### [Headless UI](https://docs.copilotkit.ai/angular/google-adk/custom-look-and-feel/headless-ui)
-**#5 The page's headless chat does not compile with `ng serve` on today's packages (status kept ✅ from the team document; owner to decide).**
+**#5 The page's headless chat does not compile with `ng serve` on today's packages. ❌ (new break: the team document had it ✅ Working).**
 - **Doc:** `await this.copilotKit.core.runAgent({ agent });` (agent from `injectAgentStore("default")`), with the quickstart's `npm install @copilotkit/angular @angular/cdk @copilotkit/runtime`.
 - **Error:** `TS2739: Type 'AbstractAgent' is missing the following properties from type 'AbstractAgent': _threadId, _maxEnforcedEntries, maxEnforcedEntries` at the `runAgent` line (`ng build` in `frontend-headless/`, 2026-12-02); `ng serve` never serves the app.
 - Cause: `@copilotkit/angular` 0.6.0 (latest) pins `@ag-ui/client` 1.0.2, while `@copilotkit/core` (`^1.79.1`, resolved 1.90.0; latest 1.91.0) uses `@ag-ui/client` 1.0.5.
