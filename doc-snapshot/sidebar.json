@@ -1,6 +1,6 @@
 {
  "root": "angular/google-adk",
- "savedAt": "2026-12-02",
+ "savedAt": "2026-12-10",
  "pages": [
   {
    "url": "/angular/google-adk",
@@ -98,6 +98,16 @@
    "group": "Generative UI > Controlled"
   },
   {
+   "url": "/angular/google-adk/generative-ui/mcp-apps",
+   "name": "MCP Apps",
+   "group": "Generative UI > Open-ended"
+  },
+  {
+   "url": "/angular/google-adk/generative-ui/open-generative-ui",
+   "name": "Open Generative UI",
+   "group": "Generative UI > Open-ended"
+  },
+  {
    "url": "/angular/google-adk/generative-ui/a2ui",
    "name": "A2UI",
    "group": "Generative UI > Declarative"
@@ -111,16 +121,6 @@
    "url": "/angular/google-adk/shared-state/agent-readonly",
    "name": "Agent Read-Only Context",
    "group": "Interactivity > Shared state"
-  },
-  {
-   "url": "/angular/google-adk/generative-ui/mcp-apps",
-   "name": "MCP Apps",
-   "group": "Generative UI > Open-ended"
-  },
-  {
-   "url": "/angular/google-adk/generative-ui/open-generative-ui",
-   "name": "Open Generative UI",
-   "group": "Generative UI > Open-ended"
   },
   {
    "url": "/angular/google-adk/human-in-the-loop",
@@ -139,7 +139,7 @@
   },
   {
    "url": "/angular/google-adk/deploy-langsmith",
-   "name": "LangSmith Platform",
+   "name": "LangSmith Deployment",
    "group": "Agent capabilities > Agent Development Kit (ADK)"
   },
   {

@@ -4,14 +4,14 @@
  "repo": "Google-ADK-Angular",
  "docBase": "https://docs.copilotkit.ai/angular/google-adk/",
  "versions": {
-  "@copilotkit/angular": "0.6.0",
-  "@copilotkit/runtime": "1.91.0",
-  "@copilotkit/core": "1.85.0",
+  "@copilotkit/angular": "0.7.0",
+  "@copilotkit/runtime": "1.92.0",
+  "@copilotkit/core": "1.92.0",
   "@ag-ui/client": "1.0.5",
   "@angular/core": "22.1.4",
-  "google-adk": "2.15.1",
+  "google-adk": "2.16.0",
   "ag-ui-adk": "0.15.1",
-  "litellm": "1.112.0"
+  "litellm": "1.113.1"
  },
  "testedContext": {
   "os": "Microsoft Windows 11 Pro",
@@ -343,7 +343,9 @@
    "docPath": "webmcp",
    "reachable": "sidebar",
    "status": "N/A",
-   "findings": [],
+   "findings": [
+    6
+   ],
    "notes": [
     "not in the team's status document: awaiting owner (the document's WebMCP row has an empty result)."
    ],
@@ -374,7 +376,9 @@
    "docPath": "multi-agent/subagents",
    "reachable": "sidebar",
    "status": "✅",
-   "findings": [],
+   "findings": [
+    7
+   ],
    "notes": [
     "Team document: ⚠️ Working (owner: ✅). Note: works, but the subagent cards and the frontend implementation for the demo are not defined (Next.js snippets instead)."
    ],

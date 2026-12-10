@@ -2,6 +2,11 @@
 
 What each `drift.mjs --sync` took into the snapshot (newest first).
 
+## 2026-12-10 (generative-ui/a2ui, webmcp)
+
+- webmcp: HIGH code, structure (+152 / -75)
+- generative-ui/a2ui: LOW prose (+1 / -1)
+
 ## 2026-12-02
 
 - voice: NEW new (+63 / -0)

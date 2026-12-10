@@ -2,7 +2,7 @@
 
 Open doc defects for https://docs.copilotkit.ai/angular/google-adk (Angular pages). Page statuses and the reasons below come from the team's status document (Flow A2, no probing); numbers are stable IDs (code cites `FINDINGS.md #N`); gaps are removed findings.
 
-Stack: `@copilotkit/angular` 0.6.0, `@copilotkit/runtime` 1.91.0 (`@copilotkit/core` 1.85.0), `@ag-ui/client` 1.0.5, `@angular/core` 22.1.4 (Headless UI app: `@copilotkit/core` 1.90.0, `@angular/core` 22.3.0) · `google-adk` 2.15.1, `ag-ui-adk` 0.15.1, `litellm` 1.112.0, FastAPI / uvicorn, model OpenAI gpt-6-luna via LiteLlm (no Google key) · Node 24.21.0, npm 11.19.0, Python 3.13 (uv) · Microsoft Windows 11 Pro · docs https://docs.copilotkit.ai/angular/google-adk, snapshot 2026-12-02. CI installs npm `latest` CopilotKit / AG-UI each run (`VERSIONS.md`).
+Stack: `@copilotkit/angular` 0.7.0, `@copilotkit/runtime` 1.92.0 (`@copilotkit/core` 1.92.0), `@ag-ui/client` 1.0.5, `@angular/core` 22.1.4 (Headless UI app: `@angular/core` 22.3.0) · `google-adk` 2.16.0, `ag-ui-adk` 0.15.1, `litellm` 1.113.1, FastAPI / uvicorn, model OpenAI gpt-6-luna via LiteLlm (no Google key) · Node 24.21.0, npm 11.19.0, Python 3.13 (uv) · Microsoft Windows 11 Pro · docs https://docs.copilotkit.ai/angular/google-adk, snapshot 2026-12-10. CI installs npm `latest` CopilotKit / AG-UI each run (`VERSIONS.md`).
 
 ## Dev blockers (seen with `ng serve` and normal use of the page)
 
@@ -31,6 +31,7 @@ Stack: `@copilotkit/angular` 0.6.0, `@copilotkit/runtime` 1.91.0 (`@copilotkit/c
 - **Doc:** `await this.copilotKit.core.runAgent({ agent });` (agent from `injectAgentStore("default")`), with the quickstart's `npm install @copilotkit/angular @angular/cdk @copilotkit/runtime`.
 - **Error:** `TS2739: Type 'AbstractAgent' is missing the following properties from type 'AbstractAgent': _threadId, _maxEnforcedEntries, maxEnforcedEntries` at the `runAgent` line (`ng build` in `frontend-headless/`, 2026-12-02); `ng serve` never serves the app.
 - Cause: `@copilotkit/angular` 0.6.0 (latest) pins `@ag-ui/client` 1.0.2, while `@copilotkit/core` (`^1.79.1`, resolved 1.90.0; latest 1.91.0) uses `@ag-ui/client` 1.0.5.
+- On `@copilotkit/angular` 0.7.0 (pins `@ag-ui/client` 1.0.5, the version core 1.92.0 uses) the same code type-checks clean (`ngc`, 2026-12-10): the cause is gone; not yet run, the owner decides the status.
 - HARNESS: the page runs in its own app (`frontend-headless/`, :4761, unpatched) so the compile error does not take the other pages down.
 
 ## Minor notes
@@ -40,5 +41,7 @@ Stack: `@copilotkit/angular` 0.6.0, `@copilotkit/runtime` 1.91.0 (`@copilotkit/c
 - Sub-agents (team document ⚠️ Working, owner: ✅): works, but the subagent cards and the frontend implementation for the demo are not defined (Next.js snippets instead).
 - A2UI (team document ✅): `dynamicSchema` and `A2UICatalogDefinitions` are not imported or defined in `a2ui-definitions.ts`; `productCatalog` is never defined either.
 - Quickstart: the ADK `LlmAgent` is shown, but not how it is served (no `ADKAgent` / `add_adk_fastapi_endpoint` / start command); the runtime step defers to the Backend-section Copilot Runtime guide, and `google-adk` is not in the install step (`pip install ag-ui-adk`).
+- **#6** WebMCP: the opening snippet and "Expose every tool" (`webmcp: false`) use React's `useFrontendTool({ ... })` in a `tsx` block; Angular has `registerFrontendTool`. `searchOrders` / `deleteOrder` are never defined.
+- **#7** Sub-agents links `/angular/google-adk/shared-state/streaming`, which has no Angular page (redirects to Shared State).
 
 ## Build-only
