@@ -33,6 +33,7 @@ Stack: `@copilotkit/angular` 0.7.0, `@copilotkit/runtime` 1.92.0 (`@copilotkit/c
 - Cause: `@copilotkit/angular` 0.6.0 (latest) pins `@ag-ui/client` 1.0.2, while `@copilotkit/core` (`^1.79.1`, resolved 1.90.0; latest 1.91.0) uses `@ag-ui/client` 1.0.5.
 - On `@copilotkit/angular` 0.7.0 (pins `@ag-ui/client` 1.0.5, the version core 1.92.0 uses) the same code type-checks clean (`ngc`, 2026-12-10): the cause is gone; not yet run, the owner decides the status.
 - HARNESS: the page runs in its own app (`frontend-headless/`, :4761, unpatched) so the compile error does not take the other pages down.
+- **Result (team status document, 2026-12-09):** ✅ (Working). Status set from the team's document; the page is filmed (not probed).
 
 ## Minor notes
 
